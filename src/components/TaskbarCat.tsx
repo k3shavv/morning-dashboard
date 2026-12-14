@@ -12,7 +12,7 @@ function PixelCatSvg({
     return (
       <svg
         viewBox="0 0 16 12"
-        className="h-5 w-7"
+        className="h-[60px] w-[84px]"
         shapeRendering="crispEdges"
         aria-hidden="true"
       >
@@ -36,7 +36,7 @@ function PixelCatSvg({
   return (
     <svg
       viewBox="0 0 16 12"
-      className="h-5 w-7"
+      className="h-[60px] w-[84px]"
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
@@ -144,11 +144,11 @@ export function TaskbarCat() {
       style={{
         transform: `translate3d(${Math.round(x)}px, 0, 0) scaleX(${isIdle ? 1 : dir})`,
       }}
-      className="pointer-events-none absolute -top-5 left-0 flex items-end"
+      className="pointer-events-none absolute -top-[58px] left-0 flex items-end"
     >
       <PixelCatSvg sleeping={isIdle || Boolean(shouldReduceMotion)} frame={frame} />
       {isIdle && !shouldReduceMotion && (
-        <span className="font-pixel -ml-1 mb-3 animate-pulse text-[10px] font-bold text-[#fde047] drop-shadow-[1px_1px_0_#1b162a]">
+        <span className="font-pixel -ml-2 mb-8 animate-pulse text-sm font-bold text-[#fde047] drop-shadow-[1px_1px_0_#1b162a]">
           z
         </span>
       )}

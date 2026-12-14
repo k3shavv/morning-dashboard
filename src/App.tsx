@@ -107,7 +107,7 @@ export function App() {
           <div
             className={
               isDesktop
-                ? 'relative min-h-[820px] w-full'
+                ? 'relative min-h-[840px] w-full'
                 : 'flex flex-col gap-4'
             }
           >
@@ -119,7 +119,7 @@ export function App() {
               layout={state.windows.greeting}
               isDesktop={isDesktop}
               isFocused={state.windows.greeting.zIndex === maxZ}
-              desktopWidthClass="md:w-[680px]"
+              desktopWidthClass="md:w-[880px]"
               onFocus={focusWindow}
               onMove={moveWindow}
               onMinimize={minimizeWindow}
@@ -163,7 +163,7 @@ export function App() {
               layout={state.windows.timeline}
               isDesktop={isDesktop}
               isFocused={state.windows.timeline.zIndex === maxZ}
-              desktopWidthClass="md:w-[420px]"
+              desktopWidthClass="md:w-[430px]"
               onFocus={focusWindow}
               onMove={moveWindow}
               onMinimize={minimizeWindow}
@@ -185,7 +185,7 @@ export function App() {
               layout={state.windows.habits}
               isDesktop={isDesktop}
               isFocused={state.windows.habits.zIndex === maxZ}
-              desktopWidthClass="md:w-[440px]"
+              desktopWidthClass="md:w-[480px]"
               onFocus={focusWindow}
               onMove={moveWindow}
               onMinimize={minimizeWindow}
@@ -208,7 +208,7 @@ export function App() {
               layout={state.windows.focus}
               isDesktop={isDesktop}
               isFocused={state.windows.focus.zIndex === maxZ}
-              desktopWidthClass="md:w-[360px]"
+              desktopWidthClass="md:w-[380px]"
               onFocus={focusWindow}
               onMove={moveWindow}
               onMinimize={minimizeWindow}

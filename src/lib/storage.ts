@@ -75,11 +75,11 @@ function createEmptyTopTasks(): TopTask[] {
 
 export function createDefaultWindows(): WindowsState {
   return {
-    greeting: { x: 112, y: 20, minimized: false, closed: false, zIndex: 1 },
-    tasks: { x: 112, y: 210, minimized: false, closed: false, zIndex: 2 },
-    timeline: { x: 560, y: 210, minimized: false, closed: false, zIndex: 3 },
-    habits: { x: 112, y: 500, minimized: false, closed: false, zIndex: 4 },
-    focus: { x: 560, y: 500, minimized: false, closed: false, zIndex: 5 },
+    greeting: { x: 112, y: 16, minimized: false, closed: false, zIndex: 1 },
+    tasks: { x: 112, y: 192, minimized: false, closed: false, zIndex: 2 },
+    timeline: { x: 562, y: 192, minimized: false, closed: false, zIndex: 3 },
+    habits: { x: 112, y: 472, minimized: false, closed: false, zIndex: 4 },
+    focus: { x: 612, y: 472, minimized: false, closed: false, zIndex: 5 },
   }
 }
 

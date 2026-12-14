@@ -28,6 +28,38 @@ const SKY_BANDS: Record<SkyPhase, string[]> = {
   night: ['#070b1a', '#0b122b', '#101b3d', '#162650'],
 }
 
+// 4x4 Bayer ordered dithering matrix (normalized 0..15)
+const BAYER_4X4 = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+]
+
+function drawDitheredSky(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  bands: string[],
+) {
+  const segments = bands.length - 1
+  if (segments <= 0) return
+
+  for (let y = 0; y < H; y += 1) {
+    const t = (y / (H - 1)) * segments
+    const idx = Math.min(segments - 1, Math.floor(t))
+    const frac = t - idx
+    const colorA = bands[idx]
+    const colorB = bands[idx + 1]
+
+    for (let x = 0; x < W; x += 1) {
+      const threshold = (BAYER_4X4[y & 3][x & 3] + 0.5) / 16
+      ctx.fillStyle = frac > threshold ? colorB : colorA
+      ctx.fillRect(x, y, 1, 1)
+    }
+  }
+}
+
 const HILL_COLORS: Record<SkyPhase, [string, string]> = {
   sunrise: ['#4b3966', '#2c2042'],
   day: ['#3d7a7e', '#26585c'],
@@ -130,16 +162,20 @@ export function PixelWallpaper() {
       }
     }
 
+    // Pre-render the dithered sky once per phase for 60fps performance
+    const skyBuffer = document.createElement('canvas')
+    skyBuffer.width = W
+    skyBuffer.height = H
+    const skyCtx = skyBuffer.getContext('2d')
+    if (skyCtx) {
+      drawDitheredSky(skyCtx, W, H, SKY_BANDS[phase])
+    }
+
     const drawFrame = (now: number, animate: boolean) => {
       const dt = Math.min((now - lastTime) / 1000, 0.1)
       lastTime = now
 
-      const bands = SKY_BANDS[phase]
-      const bandHeight = Math.ceil(H / bands.length)
-      bands.forEach((color, idx) => {
-        ctx.fillStyle = color
-        ctx.fillRect(0, idx * bandHeight, W, bandHeight + 1)
-      })
+      ctx.drawImage(skyBuffer, 0, 0)
 
       if (phase === 'sunrise' || phase === 'dusk') {
         const sunX = phase === 'sunrise' ? 86 : 232
@@ -171,19 +207,37 @@ export function PixelWallpaper() {
       }
 
       if (phase === 'night') {
-        // Pixel moon + glow
+        // Round pixel-art crescent moon + soft radial pixel glow
         const mx = 258
         const my = 34
-        ctx.fillStyle = 'rgba(191, 219, 254, 0.16)'
-        ctx.fillRect(mx - 14, my - 14, 28, 28)
-        ctx.fillStyle = 'rgba(224, 242, 254, 0.28)'
-        ctx.fillRect(mx - 10, my - 10, 20, 20)
-        ctx.fillStyle = '#f1f5f9'
-        ctx.fillRect(mx - 6, my - 6, 12, 12)
-        // Moon craters
-        ctx.fillStyle = '#cbd5e1'
-        ctx.fillRect(mx - 3, my - 2, 2, 2)
-        ctx.fillRect(mx + 1, my + 2, 2, 2)
+        const outerGlowR = 18
+        const innerGlowR = 13
+        const moonR = 9
+
+        for (let dy = -outerGlowR; dy <= outerGlowR; dy += 1) {
+          for (let dx = -outerGlowR; dx <= outerGlowR; dx += 1) {
+            const distSq = dx * dx + dy * dy
+            if (distSq <= outerGlowR * outerGlowR) {
+              ctx.fillStyle =
+                distSq <= innerGlowR * innerGlowR
+                  ? 'rgba(224, 242, 254, 0.22)'
+                  : 'rgba(191, 219, 254, 0.1)'
+              ctx.fillRect(mx + dx, my + dy, 1, 1)
+            }
+          }
+        }
+
+        // Crescent moon: circle minus offset cutout circle
+        for (let dy = -moonR; dy <= moonR; dy += 1) {
+          for (let dx = -moonR; dx <= moonR; dx += 1) {
+            const inMoon = dx * dx + dy * dy <= moonR * moonR
+            const inCutout = (dx - 4) * (dx - 4) + (dy + 3) * (dy + 3) <= (moonR - 1) * (moonR - 1)
+            if (inMoon && !inCutout) {
+              ctx.fillStyle = dx < -3 && dy > 1 ? '#cbd5e1' : '#f8fafc'
+              ctx.fillRect(mx + dx, my + dy, 1, 1)
+            }
+          }
+        }
 
         // Twinkling pixel stars
         const t = now / 1000
