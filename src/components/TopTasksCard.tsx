@@ -1,8 +1,7 @@
-import { ListChecks, Plus, X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 import type { TopTask } from '../lib/storage'
-import { GlassCard } from './GlassCard'
 
 interface TopTasksCardProps {
   tasks: TopTask[]
@@ -13,12 +12,12 @@ interface TopTasksCardProps {
 }
 
 const BURST_PARTICLES = [
-  { angle: 0, color: 'bg-emerald-300' },
-  { angle: 60, color: 'bg-teal-300' },
-  { angle: 120, color: 'bg-indigo-300' },
-  { angle: 180, color: 'bg-emerald-400' },
-  { angle: 240, color: 'bg-sky-300' },
-  { angle: 300, color: 'bg-teal-200' },
+  { angle: 0, color: 'bg-emerald-500' },
+  { angle: 60, color: 'bg-pink-500' },
+  { angle: 120, color: 'bg-sky-500' },
+  { angle: 180, color: 'bg-amber-400' },
+  { angle: 240, color: 'bg-violet-500' },
+  { angle: 300, color: 'bg-teal-400' },
 ]
 
 interface CheckmarkBurstButtonProps {
@@ -52,15 +51,14 @@ function CheckmarkBurstButton({
       disabled={disabled}
       aria-label={label}
       aria-pressed={completed}
-      className={`relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
+      className={`relative flex h-6 w-6 shrink-0 items-center justify-center border-2 border-[#1b162a] transition-colors ${
         disabled
-          ? 'cursor-not-allowed border-white/10 bg-white/[0.02] opacity-40'
+          ? 'cursor-not-allowed bg-slate-200 opacity-45'
           : completed
-            ? 'border-emerald-400/70 bg-emerald-500/25 text-emerald-200'
-            : 'border-white/25 bg-white/[0.04] hover:border-indigo-300/60 hover:bg-white/[0.08]'
+            ? 'bg-[#4ade80] text-[#1b162a]'
+            : 'bg-white hover:bg-[#fef08a]'
       }`}
     >
-      {/* Radial ring + particle burst on completion */}
       <AnimatePresence>
         {burstId > 0 && completed && !shouldReduceMotion && (
           <motion.span
@@ -73,7 +71,7 @@ function CheckmarkBurstButton({
               animate={{ scale: 2.1, opacity: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.45, ease: 'easeOut' }}
-              className="absolute inset-0 rounded-full border border-emerald-300/80"
+              className="absolute inset-0 border-2 border-[#1b162a]"
             />
             {BURST_PARTICLES.map(({ angle, color }) => {
               const rad = (angle * Math.PI) / 180
@@ -85,7 +83,7 @@ function CheckmarkBurstButton({
                   initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
                   animate={{ x, y, scale: 0, opacity: 0 }}
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className={`absolute h-1.5 w-1.5 rounded-full ${color}`}
+                  className={`absolute h-1.5 w-1.5 ${color}`}
                 />
               )
             })}
@@ -93,7 +91,6 @@ function CheckmarkBurstButton({
         )}
       </AnimatePresence>
 
-      {/* Animated SVG checkmark */}
       <svg
         viewBox="0 0 16 16"
         className="h-3.5 w-3.5 overflow-visible"
@@ -104,9 +101,9 @@ function CheckmarkBurstButton({
           <motion.path
             d="M3.5 8.5L6.5 11.5L12.5 4.5"
             stroke="currentColor"
-            strokeWidth={2.2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            strokeWidth={2.5}
+            strokeLinecap="square"
+            strokeLinejoin="miter"
             initial={shouldReduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
             animate={{ pathLength: 1 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: 'easeOut' }}
@@ -129,26 +126,16 @@ export function TopTasksCard({
   const allDone = totalPopulated > 0 && completedCount === totalPopulated
 
   return (
-    <GlassCard className="lg:col-span-7">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-400/20 bg-indigo-500/15 text-indigo-300">
-            <ListChecks className="h-4.5 w-4.5" aria-hidden="true" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-white">Top 3 Tasks</h2>
-            <p className="text-xs text-slate-400">
-              Your key priorities for today
-            </p>
-          </div>
-        </div>
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-slate-600">
+          Your key priorities for today
+        </p>
 
         <div className="flex items-center gap-2">
           <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-xs font-medium tabular-nums transition-colors ${
-              allDone
-                ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
-                : 'border-white/[0.08] bg-white/[0.04] text-slate-300'
+            className={`font-pixel border-2 border-[#1b162a] px-2 py-0.5 text-xs font-bold tabular-nums ${
+              allDone ? 'bg-[#4ade80] text-[#1b162a]' : 'bg-white text-[#1b162a]'
             }`}
           >
             {completedCount}/{Math.max(tasks.length, 3)}
@@ -156,7 +143,7 @@ export function TopTasksCard({
           <button
             type="button"
             onClick={onAdd}
-            className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-indigo-400/40 hover:bg-indigo-500/15 hover:text-indigo-200"
+            className="melo-btn font-pixel inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-[#1b162a]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Add</span>
@@ -164,16 +151,16 @@ export function TopTasksCard({
         </div>
       </div>
 
-      <ul className="space-y-2.5">
+      <ul className="space-y-2">
         {tasks.map((task, idx) => {
           const hasText = task.text.trim().length > 0
           return (
             <li
               key={task.id}
-              className={`group/row flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 transition-colors ${
+              className={`group/row flex items-center gap-2.5 border-2 border-[#1b162a] px-2.5 py-2 transition-colors ${
                 task.completed && hasText
-                  ? 'border-emerald-500/20 bg-emerald-500/[0.06]'
-                  : 'border-white/[0.07] bg-white/[0.025] focus-within:border-indigo-400/40 focus-within:bg-white/[0.04]'
+                  ? 'bg-[#dcfce7]'
+                  : 'bg-white focus-within:bg-[#fffbeb]'
               }`}
             >
               <CheckmarkBurstButton
@@ -187,7 +174,7 @@ export function TopTasksCard({
                 onToggle={() => onToggle(task.id)}
               />
 
-              <span className="font-mono text-xs font-medium text-slate-500 select-none">
+              <span className="font-pixel text-xs font-bold text-slate-400 select-none">
                 0{idx + 1}
               </span>
 
@@ -198,10 +185,10 @@ export function TopTasksCard({
                 placeholder={`Priority #${idx + 1}…`}
                 aria-label={`Priority ${idx + 1}`}
                 maxLength={100}
-                className={`min-w-0 flex-1 bg-transparent text-sm placeholder:text-slate-500 focus:outline-none ${
+                className={`min-w-0 flex-1 bg-transparent text-sm font-medium placeholder:text-slate-400 focus:outline-none ${
                   task.completed && hasText
-                    ? 'text-slate-400 line-through decoration-emerald-400/50'
-                    : 'text-slate-100'
+                    ? 'text-slate-500 line-through decoration-emerald-600'
+                    : 'text-slate-900'
                 }`}
               />
 
@@ -210,7 +197,7 @@ export function TopTasksCard({
                   type="button"
                   onClick={() => onClear(task.id)}
                   aria-label={`Remove priority ${idx + 1}`}
-                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-slate-500 opacity-70 transition hover:bg-white/[0.08] hover:text-rose-300 sm:opacity-0 sm:group-hover/row:opacity-100 sm:focus-visible:opacity-100"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-slate-400 transition hover:bg-rose-100 hover:text-rose-700"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -219,6 +206,6 @@ export function TopTasksCard({
           )
         })}
       </ul>
-    </GlassCard>
+    </div>
   )
 }

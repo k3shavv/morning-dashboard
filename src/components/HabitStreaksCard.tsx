@@ -2,7 +2,6 @@ import { Check, Flame, Plus, Trash2 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { getLocalDateKey, type HabitItem } from '../lib/storage'
-import { GlassCard } from './GlassCard'
 
 interface HabitStreaksCardProps {
   habits: HabitItem[]
@@ -74,25 +73,17 @@ export function HabitStreaksCard({
   }
 
   return (
-    <GlassCard className="lg:col-span-7">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-500/15 text-amber-300">
-            <Flame className="h-4.5 w-4.5" aria-hidden="true" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-white">Habit Streaks</h2>
-            <p className="text-xs text-slate-400">
-              {completedTodayCount}/{habits.length} checked in today
-            </p>
-          </div>
-        </div>
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-slate-600">
+          {completedTodayCount}/{habits.length} checked in today
+        </p>
 
         <button
           type="button"
           onClick={() => setIsAdding((prev) => !prev)}
           aria-expanded={isAdding}
-          className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-amber-400/40 hover:bg-amber-500/15 hover:text-amber-200"
+          className="melo-btn font-pixel inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-[#1b162a]"
         >
           <Plus
             className={`h-3.5 w-3.5 transition-transform ${isAdding ? 'rotate-45' : ''}`}
@@ -109,10 +100,10 @@ export function HabitStreaksCard({
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.22 }}
-            className="mb-4 overflow-hidden"
+            transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
+            className="mb-3 overflow-hidden"
           >
-            <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+            <div className="melo-bevel-inset flex items-center gap-2 bg-[#ebe6f7] p-2.5">
               <input
                 type="text"
                 value={draftName}
@@ -121,12 +112,12 @@ export function HabitStreaksCard({
                 aria-label="New habit name"
                 maxLength={50}
                 autoFocus
-                className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-amber-400/60 focus:outline-none"
+                className="min-w-0 flex-1 border-2 border-[#1b162a] bg-white px-2 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!draftName.trim()}
-                className="rounded-lg bg-amber-500/25 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/35 disabled:cursor-not-allowed disabled:opacity-40"
+                className="melo-btn font-pixel bg-[#86efac] px-3 py-1 text-xs font-bold text-[#1b162a] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Add
               </button>
@@ -136,11 +127,11 @@ export function HabitStreaksCard({
       </AnimatePresence>
 
       {habits.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center text-xs text-slate-400">
-          No habits tracked yet. Tap <span className="text-amber-300">Add</span> to start a streak.
+        <div className="border-2 border-dashed border-[#1b162a]/30 bg-white/60 px-4 py-5 text-center text-xs text-slate-600">
+          No habits tracked yet. Click <span className="font-bold">Add</span> to start a streak.
         </div>
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="space-y-2">
           {habits.map((habit) => {
             const doneToday = habit.completedDates.includes(localDateKey)
             const streak = computeCurrentStreak(habit.completedDates, localDateKey)
@@ -149,42 +140,32 @@ export function HabitStreaksCard({
             return (
               <li
                 key={habit.id}
-                className={`group/habit flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 transition-colors ${
-                  doneToday
-                    ? 'border-amber-400/25 bg-amber-500/[0.06]'
-                    : 'border-white/[0.07] bg-white/[0.025] hover:border-white/[0.13]'
+                className={`group/habit flex flex-wrap items-center justify-between gap-2 border-2 border-[#1b162a] px-2.5 py-2 transition-colors ${
+                  doneToday ? 'bg-[#fef9c3]' : 'bg-white'
                 }`}
               >
-                <div className="flex min-w-0 flex-1 items-center gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => onToggleToday(habit.id)}
                     aria-label={`Check in "${habit.name}" for today`}
                     aria-pressed={doneToday}
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center border-2 border-[#1b162a] transition-colors ${
                       doneToday
-                        ? 'border-amber-400/70 bg-amber-400 text-slate-950'
-                        : 'border-white/25 bg-white/[0.04] hover:border-amber-300/60 hover:bg-white/[0.08]'
+                        ? 'bg-[#fde047] text-[#1b162a]'
+                        : 'bg-white hover:bg-[#fef08a]'
                     }`}
                   >
                     {doneToday && <Check className="h-3.5 w-3.5 stroke-[3]" />}
                   </button>
 
-                  <span
-                    className={`truncate text-sm font-medium ${
-                      doneToday ? 'text-white' : 'text-slate-200'
-                    }`}
-                  >
+                  <span className="truncate text-sm font-medium text-slate-900">
                     {habit.name}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  {/* 7-day history dots */}
-                  <div
-                    className="flex items-center gap-1"
-                    aria-label="Last 7 days"
-                  >
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-0.5" aria-label="Last 7 days">
                     {last7Days.map((day) => {
                       const active = completedSet.has(day.key)
                       const isToday = day.key === localDateKey
@@ -192,12 +173,12 @@ export function HabitStreaksCard({
                         <span
                           key={day.key}
                           title={`${day.key}${active ? ' ✓' : ''}`}
-                          className={`flex h-5 w-4 items-center justify-center rounded text-[10px] font-medium transition-colors ${
+                          className={`font-pixel flex h-5 w-4 items-center justify-center border text-[10px] font-bold ${
                             active
-                              ? 'bg-amber-400/25 text-amber-200 ring-1 ring-amber-400/40'
+                              ? 'border-[#1b162a] bg-[#86efac] text-[#1b162a]'
                               : isToday
-                                ? 'bg-white/[0.06] text-slate-300 ring-1 ring-white/15'
-                                : 'bg-white/[0.03] text-slate-500'
+                                ? 'border-[#1b162a] bg-white text-slate-800'
+                                : 'border-slate-300 bg-slate-100 text-slate-400'
                           }`}
                         >
                           {day.shortLabel}
@@ -207,10 +188,10 @@ export function HabitStreaksCard({
                   </div>
 
                   <span
-                    className={`inline-flex min-w-[3.2rem] items-center justify-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${
+                    className={`font-pixel inline-flex min-w-[3rem] items-center justify-center gap-1 border-2 border-[#1b162a] px-1.5 py-0.5 text-xs font-bold tabular-nums ${
                       streak > 0
-                        ? 'border-amber-400/35 bg-amber-500/15 text-amber-300'
-                        : 'border-white/[0.08] bg-white/[0.03] text-slate-400'
+                        ? 'bg-[#fdba74] text-[#1b162a]'
+                        : 'bg-slate-100 text-slate-500'
                     }`}
                   >
                     <Flame className="h-3 w-3" aria-hidden="true" />
@@ -221,7 +202,7 @@ export function HabitStreaksCard({
                     type="button"
                     onClick={() => onRemove(habit.id)}
                     aria-label={`Remove habit "${habit.name}"`}
-                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-slate-500 opacity-70 transition hover:bg-white/[0.08] hover:text-rose-300 sm:opacity-0 sm:group-hover/habit:opacity-100 sm:focus-visible:opacity-100"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-slate-400 transition hover:bg-rose-100 hover:text-rose-700"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -231,6 +212,6 @@ export function HabitStreaksCard({
           })}
         </ul>
       )}
-    </GlassCard>
+    </div>
   )
 }

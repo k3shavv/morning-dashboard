@@ -24,6 +24,23 @@ export interface FocusState {
   completedToday: number
 }
 
+export type WindowId = 'greeting' | 'tasks' | 'timeline' | 'habits' | 'focus'
+
+export interface WindowLayout {
+  x: number
+  y: number
+  minimized: boolean
+  closed: boolean
+  zIndex: number
+}
+
+export type WindowsState = Record<WindowId, WindowLayout>
+
+export interface OsPrefs {
+  crtEnabled: boolean
+  soundEnabled: boolean
+}
+
 export interface DashboardState {
   version: 1
   lastActiveDate: string // local YYYY-MM-DD
@@ -32,6 +49,8 @@ export interface DashboardState {
   timeline: TimelineBlock[]
   habits: HabitItem[]
   focus: FocusState
+  windows: WindowsState
+  prefs: OsPrefs
 }
 
 const STORAGE_KEY = 'morning-dashboard:v1'
@@ -54,6 +73,16 @@ function createEmptyTopTasks(): TopTask[] {
   ]
 }
 
+export function createDefaultWindows(): WindowsState {
+  return {
+    greeting: { x: 112, y: 20, minimized: false, closed: false, zIndex: 1 },
+    tasks: { x: 112, y: 210, minimized: false, closed: false, zIndex: 2 },
+    timeline: { x: 560, y: 210, minimized: false, closed: false, zIndex: 3 },
+    habits: { x: 112, y: 500, minimized: false, closed: false, zIndex: 4 },
+    focus: { x: 560, y: 500, minimized: false, closed: false, zIndex: 5 },
+  }
+}
+
 export function createDefaultState(todayKey: string = getLocalDateKey()): DashboardState {
   return {
     version: 1,
@@ -73,6 +102,11 @@ export function createDefaultState(todayKey: string = getLocalDateKey()): Dashbo
     focus: {
       mode: 'focus',
       completedToday: 0,
+    },
+    windows: createDefaultWindows(),
+    prefs: {
+      crtEnabled: true,
+      soundEnabled: false,
     },
   }
 }
@@ -124,6 +158,23 @@ export function loadDashboardState(): DashboardState {
         parsed.focus && typeof parsed.focus.completedToday === 'number'
           ? parsed.focus
           : fallback.focus,
+      windows:
+        parsed.windows && typeof parsed.windows === 'object'
+          ? { ...fallback.windows, ...parsed.windows }
+          : fallback.windows,
+      prefs:
+        parsed.prefs && typeof parsed.prefs === 'object'
+          ? {
+              crtEnabled:
+                typeof parsed.prefs.crtEnabled === 'boolean'
+                  ? parsed.prefs.crtEnabled
+                  : fallback.prefs.crtEnabled,
+              soundEnabled:
+                typeof parsed.prefs.soundEnabled === 'boolean'
+                  ? parsed.prefs.soundEnabled
+                  : fallback.prefs.soundEnabled,
+            }
+          : fallback.prefs,
     }
 
     return applyDailyReset(hydrated, todayKey)

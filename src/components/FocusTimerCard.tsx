@@ -1,8 +1,7 @@
-import { Pause, Play, RotateCcw, Timer, Volume2, VolumeX } from 'lucide-react'
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { FocusMode } from '../lib/storage'
-import { GlassCard } from './GlassCard'
 
 interface FocusTimerCardProps {
   mode: FocusMode
@@ -18,20 +17,20 @@ const MODE_CONFIG: Record<
   focus: {
     label: 'Focus',
     minutes: 25,
-    stroke: '#818cf8', // indigo-400
-    pillActive: 'border-indigo-400/40 bg-indigo-500/20 text-indigo-200',
+    stroke: '#7c3aed',
+    pillActive: 'bg-[#c4b5fd] text-[#1b162a]',
   },
   shortBreak: {
     label: 'Short',
     minutes: 5,
-    stroke: '#2dd4bf', // teal-400
-    pillActive: 'border-teal-400/40 bg-teal-500/20 text-teal-200',
+    stroke: '#0d9488',
+    pillActive: 'bg-[#86efac] text-[#1b162a]',
   },
   longBreak: {
     label: 'Long',
     minutes: 15,
-    stroke: '#fbbf24', // amber-400
-    pillActive: 'border-amber-400/40 bg-amber-500/20 text-amber-200',
+    stroke: '#d97706',
+    pillActive: 'bg-[#fde047] text-[#1b162a]',
   },
 }
 
@@ -44,7 +43,7 @@ function playCompletionChime() {
     if (!AudioCtx) return
     const ctx = new AudioCtx()
     const now = ctx.currentTime
-    const notes = [523.25, 659.25, 783.99] // C5, E5, G5
+    const notes = [523.25, 659.25, 783.99]
 
     notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator()
@@ -77,7 +76,6 @@ export function FocusTimerCard({
   const [soundEnabled, setSoundEnabled] = useState(true)
   const endTimeRef = useRef<number | null>(null)
 
-  // Reset countdown when mode changes
   useEffect(() => {
     setIsRunning(false)
     endTimeRef.current = null
@@ -127,42 +125,33 @@ export function FocusTimerCard({
   const secs = String(secondsLeft % 60).padStart(2, '0')
 
   const progress = 1 - secondsLeft / totalSeconds
-  const radius = 56
+  const radius = 52
   const circumference = 2 * Math.PI * radius
   const strokeDashoffset = circumference * (1 - progress)
 
   return (
-    <GlassCard className="lg:col-span-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-400/20 bg-indigo-500/15 text-indigo-300">
-            <Timer className="h-4.5 w-4.5" aria-hidden="true" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-white">Focus Timer</h2>
-            <p className="text-xs text-slate-400">
-              {completedToday} {completedToday === 1 ? 'session' : 'sessions'} today
-            </p>
-          </div>
-        </div>
+    <div>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-slate-600">
+          {completedToday} {completedToday === 1 ? 'session' : 'sessions'} today
+        </p>
 
         <button
           type="button"
           onClick={() => setSoundEnabled((prev) => !prev)}
           aria-label={soundEnabled ? 'Mute completion chime' : 'Enable completion chime'}
           aria-pressed={soundEnabled}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-300 transition hover:bg-white/[0.08] hover:text-white"
+          className="melo-btn inline-flex h-7 w-7 items-center justify-center text-[#1b162a]"
         >
           {soundEnabled ? (
             <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
-            <VolumeX className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+            <VolumeX className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
           )}
         </button>
       </div>
 
-      {/* Mode selector */}
-      <div className="mb-5 grid grid-cols-3 gap-1.5 rounded-2xl border border-white/[0.07] bg-black/25 p-1">
+      <div className="mb-4 grid grid-cols-3 gap-1.5">
         {(Object.keys(MODE_CONFIG) as FocusMode[]).map((key) => {
           const cfg = MODE_CONFIG[key]
           const active = mode === key
@@ -171,42 +160,41 @@ export function FocusTimerCard({
               key={key}
               type="button"
               onClick={() => onChangeMode(key)}
-              className={`rounded-xl border px-2 py-1.5 text-xs font-medium transition ${
+              className={`font-pixel border-2 border-[#1b162a] px-2 py-1 text-[11px] font-bold transition ${
                 active
-                  ? cfg.pillActive
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? `${cfg.pillActive} shadow-[inset_2px_2px_0_rgba(255,255,255,0.6)]`
+                  : 'bg-white text-slate-600 hover:bg-slate-50'
               }`}
             >
-              {cfg.label} · {cfg.minutes}m
+              {cfg.label} {cfg.minutes}m
             </button>
           )
         })}
       </div>
 
-      {/* Circular progress ring & countdown */}
-      <div className="flex flex-col items-center gap-5">
-        <div className="relative flex h-36 w-36 items-center justify-center">
+      <div className="flex flex-col items-center gap-4">
+        <div className="relative flex h-32 w-32 items-center justify-center rounded-full border-2 border-[#1b162a] bg-white">
           <svg
-            viewBox="0 0 132 132"
+            viewBox="0 0 124 124"
             className="h-full w-full -rotate-90"
             aria-hidden="true"
           >
             <circle
-              cx="66"
-              cy="66"
+              cx="62"
+              cy="62"
               r={radius}
               fill="none"
-              stroke="rgba(255,255,255,0.08)"
-              strokeWidth="7"
+              stroke="#e2e8f0"
+              strokeWidth="8"
             />
             <motion.circle
-              cx="66"
-              cy="66"
+              cx="62"
+              cy="62"
               r={radius}
               fill="none"
               stroke={MODE_CONFIG[mode].stroke}
-              strokeWidth="7"
-              strokeLinecap="round"
+              strokeWidth="8"
+              strokeLinecap="butt"
               strokeDasharray={circumference}
               animate={{ strokeDashoffset }}
               transition={
@@ -218,30 +206,29 @@ export function FocusTimerCard({
           </svg>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-mono text-3xl font-semibold tracking-tight text-white tabular-nums">
+            <span className="font-pixel text-2xl font-bold tracking-tight text-[#1b162a] tabular-nums">
               {mins}:{secs}
             </span>
-            <span className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+            <span className="font-pixel mt-0.5 text-[10px] font-bold uppercase text-slate-500">
               {isRunning ? 'Running' : secondsLeft === 0 ? 'Done' : 'Ready'}
             </span>
           </div>
         </div>
 
-        {/* Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleToggleRun}
-            className="inline-flex items-center gap-2 rounded-full border border-indigo-400/40 bg-indigo-500/25 px-5 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500/35"
+            className="melo-btn font-pixel inline-flex items-center gap-1.5 bg-[#c4b5fd] px-4 py-1.5 text-xs font-bold text-[#1b162a]"
           >
             {isRunning ? (
               <>
-                <Pause className="h-4 w-4" aria-hidden="true" />
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Pause</span>
               </>
             ) : (
               <>
-                <Play className="h-4 w-4" aria-hidden="true" />
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{secondsLeft === 0 ? 'Restart' : 'Start'}</span>
               </>
             )}
@@ -251,12 +238,12 @@ export function FocusTimerCard({
             type="button"
             onClick={handleReset}
             aria-label="Reset timer"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-slate-300 transition hover:bg-white/[0.1] hover:text-white"
+            className="melo-btn inline-flex h-8 w-8 items-center justify-center text-[#1b162a]"
           >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
-    </GlassCard>
+    </div>
   )
 }
